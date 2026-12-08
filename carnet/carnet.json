@@ -1,47 +1,639 @@
 {
   "places": [
     {
-      "id": "maroc",
+      "id": "fes",
+      "name": "Fès",
+      "emoji": "🕌",
+      "lat": 34.0331,
+      "lon": -5.0003,
       "memories": [],
-      "tips": [],
-      "name": "Maroc",
-      "emoji": "🇲🇦",
-      "lat": 31.8,
-      "lon": -7.1
+      "tips": [
+        {
+          "name": "La médina Fès el-Bali",
+          "desc": "L'une des plus grandes médinas du monde, classée à l'UNESCO : un labyrinthe de ruelles où l'on se perd avec plaisir.",
+          "name_en": "Fes el-Bali medina",
+          "desc_en": "One of the largest medinas in the world, a UNESCO site: a maze of alleys where getting lost is half the fun."
+        },
+        {
+          "name": "Les tanneries Chouara",
+          "desc": "Les cuves de couleurs vues depuis les terrasses des boutiques de cuir.",
+          "name_en": "Chouara tanneries",
+          "desc_en": "The famous dye pits, seen from the rooftop terraces of the leather shops."
+        },
+        {
+          "name": "La médersa Bou Inania",
+          "desc": "Une ancienne école coranique aux zelliges et au bois sculpté magnifiques.",
+          "name_en": "Bou Inania madrasa",
+          "desc_en": "A former Quranic school with stunning zellige tiles and carved wood."
+        },
+        {
+          "name": "Bab Boujloud",
+          "desc": "La « porte bleue », l'entrée la plus connue de la médina.",
+          "name_en": "Bab Boujloud",
+          "desc_en": "The 'Blue Gate', the best-known entrance to the medina."
+        }
+      ],
+      "name_en": "Fez"
     },
     {
-      "id": "chatellerault",
+      "id": "meknes",
+      "name": "Meknès",
+      "emoji": "🏰",
+      "lat": 33.8935,
+      "lon": -5.5473,
+      "memories": [],
+      "tips": [
+        {
+          "name": "Bab Mansour",
+          "desc": "L'une des plus belles portes monumentales du Maroc.",
+          "name_en": "Bab Mansour",
+          "desc_en": "One of the most beautiful monumental gates in Morocco."
+        },
+        {
+          "name": "La place El Hedim",
+          "desc": "La grande place animée face à Bab Mansour.",
+          "name_en": "El Hedim square",
+          "desc_en": "The lively main square facing Bab Mansour."
+        },
+        {
+          "name": "Le mausolée Moulay Ismaïl",
+          "desc": "Le tombeau du sultan bâtisseur de la ville impériale.",
+          "name_en": "Moulay Ismail mausoleum",
+          "desc_en": "The tomb of the sultan who built the imperial city."
+        },
+        {
+          "name": "Volubilis (à côté)",
+          "desc": "Les ruines romaines classées à l'UNESCO, à une demi-heure de route.",
+          "name_en": "Volubilis (nearby)",
+          "desc_en": "UNESCO-listed Roman ruins, about half an hour's drive away."
+        }
+      ],
+      "name_en": "Meknes"
+    },
+    {
+      "id": "sefrou",
+      "name": "Sefrou",
+      "emoji": "🍒",
+      "lat": 33.8305,
+      "lon": -4.8353,
+      "memories": [],
+      "tips": [
+        {
+          "name": "La médina et l'ancien mellah",
+          "desc": "Une petite médina authentique, loin de la foule.",
+          "name_en": "The medina and old mellah",
+          "desc_en": "A small, authentic medina, away from the crowds."
+        },
+        {
+          "name": "La cascade de Sefrou",
+          "desc": "Une balade nature à deux pas de la ville.",
+          "name_en": "Sefrou waterfall",
+          "desc_en": "A nature walk just outside town."
+        },
+        {
+          "name": "La fête des cerises",
+          "desc": "Chaque année en juin, la ville célèbre la récolte des cerises.",
+          "name_en": "The Cherry Festival",
+          "desc_en": "Every June, the town celebrates the cherry harvest."
+        }
+      ]
+    },
+    {
+      "id": "ifrane",
+      "name": "Ifrane",
+      "emoji": "🏔️",
+      "lat": 33.5228,
+      "lon": -5.1106,
+      "memories": [],
+      "tips": [
+        {
+          "name": "Le lion de pierre",
+          "desc": "Le symbole de la ville, la photo incontournable.",
+          "name_en": "The stone lion",
+          "desc_en": "The town's symbol and the must-have photo."
+        },
+        {
+          "name": "Le centre-ville « petite Suisse »",
+          "desc": "Des maisons aux toits pointus, une ville très propre et fraîche.",
+          "name_en": "The 'little Switzerland' town centre",
+          "desc_en": "Pointy-roofed houses in a very clean, cool town."
+        },
+        {
+          "name": "La forêt de cèdres",
+          "desc": "Les grands cèdres de l'Atlas et ses singes magots.",
+          "name_en": "The cedar forest",
+          "desc_en": "The great Atlas cedars and their Barbary macaques."
+        },
+        {
+          "name": "Michlifen",
+          "desc": "La petite station de ski de la région, sous la neige en hiver.",
+          "name_en": "Michlifen",
+          "desc_en": "The area's small ski resort, snowy in winter."
+        }
+      ]
+    },
+    {
+      "id": "imouzzer",
+      "name": "Imouzzer Kandar",
+      "emoji": "🌲",
+      "lat": 33.7303,
+      "lon": -5.0094,
+      "memories": [],
+      "tips": [
+        {
+          "name": "Le lac Dayet Aoua",
+          "desc": "Un lac entouré de forêts, idéal pour une balade ou un pique-nique.",
+          "name_en": "Dayet Aoua lake",
+          "desc_en": "A lake surrounded by forest, perfect for a walk or a picnic."
+        },
+        {
+          "name": "Les forêts du Moyen Atlas",
+          "desc": "De grands espaces verts, très frais en été.",
+          "name_en": "Middle Atlas forests",
+          "desc_en": "Wide green spaces, nice and cool in summer."
+        },
+        {
+          "name": "La route Fès – Ifrane",
+          "desc": "Une jolie route de montagne qui passe par la ville.",
+          "name_en": "The Fez – Ifrane road",
+          "desc_en": "A lovely mountain road that runs through the town."
+        }
+      ]
+    },
+    {
+      "id": "marrakech",
+      "name": "Marrakech",
+      "emoji": "🌴",
+      "lat": 31.6295,
+      "lon": -7.9811,
       "memories": [
         {
-          "id": "chat-iut",
-          "title": "Mes deux ans à l'IUT",
+          "id": "marrakech-famille",
+          "title": "En famille, avec ma grand-mère",
           "date": "",
           "photos": [],
-          "text": "Ici, j'ai passé deux ans de ma vie : c'est là que j'ai fait mon DUT, et j'y ai rencontré plein de personnes.\n\nCe que j'aime dans cette ville : elle est petite, et à mon avis c'est un bon départ pour commencer ses études. Ce n'est pas vraiment une ville étudiante, mais comme c'est petit, c'est dur de s'y perdre !"
+          "text": "Je suis allée à Marrakech avec toute ma famille, et ma grand-mère aussi. Elle était trop drôle : elle parlait à tout le monde !\n\nOn est allés au jardin Majorelle et dans plein d'endroits historiques.",
+          "title_en": "With family, and my grandma",
+          "text_en": "I went to Marrakech with my whole family, and my grandma too. She was so funny: she talked to everyone!\n\nWe went to the Jardin Majorelle and lots of historic places."
         }
       ],
       "tips": [
         {
-          "name": "Le centre-ville ancien",
-          "desc": "Mon conseil n°1 ! Ville d'art et d'histoire : ruelles, hôtels particuliers et visites guidées sur la Renaissance ou le Moyen Âge."
+          "name": "Le jardin Majorelle",
+          "desc": "Le jardin au bleu célèbre, avec cactus et bambous.",
+          "name_en": "Jardin Majorelle",
+          "desc_en": "The garden famous for its blue, with cacti and bamboo."
         },
         {
-          "name": "Le pont Henri-IV",
-          "desc": "Achevé au début du XVIIe siècle, avec ses tours rondes. Classé monument historique, il relie le centre au quartier de Châteauneuf."
+          "name": "La place Jemaa el-Fna",
+          "desc": "Le cœur de la ville : conteurs, musiciens et stands de nourriture le soir.",
+          "name_en": "Jemaa el-Fnaa square",
+          "desc_en": "The heart of the city: storytellers, musicians and food stalls at night."
         },
         {
-          "name": "La Manu & le Grand Atelier",
-          "desc": "L'ancienne manufacture d'armes, devenue un quartier culturel avec un musée d'art et d'industrie."
+          "name": "La Koutoubia",
+          "desc": "Le minaret emblématique de Marrakech.",
+          "name_en": "The Koutoubia",
+          "desc_en": "Marrakech's iconic minaret."
         },
         {
-          "name": "Les quais de la Vienne",
-          "desc": "Balade le long de l'eau ; l'été, croisière commentée sur le bateau Jehan Martin."
+          "name": "Le palais de la Bahia",
+          "desc": "Un palais aux jardins et aux plafonds peints superbes.",
+          "name_en": "Bahia Palace",
+          "desc_en": "A palace with beautiful gardens and painted ceilings."
+        },
+        {
+          "name": "Les souks",
+          "desc": "Pour se perdre entre épices, tapis et lanternes.",
+          "name_en": "The souks",
+          "desc_en": "Get lost among spices, rugs and lanterns."
+        }
+      ]
+    },
+    {
+      "id": "agadir",
+      "name": "Agadir",
+      "emoji": "👶",
+      "lat": 30.4278,
+      "lon": -9.5981,
+      "memories": [
+        {
+          "id": "agadir-naissance",
+          "title": "Ma ville natale",
+          "date": "",
+          "photos": [],
+          "text": "C'est ici que je suis née ! Je n'en ai pas beaucoup de souvenirs, mais c'est là que tout a commencé.",
+          "title_en": "My hometown",
+          "text_en": "This is where I was born! I don't have many memories of it, but it's where it all began."
         }
       ],
-      "name": "Châtellerault",
-      "emoji": "🎓",
-      "lat": 46.8178,
-      "lon": 0.5461
+      "tips": [
+        {
+          "name": "La kasbah Agadir Oufella",
+          "desc": "Sur la colline, la plus belle vue sur la baie.",
+          "name_en": "Agadir Oufella kasbah",
+          "desc_en": "Up on the hill, the best view over the bay."
+        },
+        {
+          "name": "La plage et la corniche",
+          "desc": "Une immense plage de sable et une longue promenade.",
+          "name_en": "The beach and seafront",
+          "desc_en": "A huge sandy beach and a long promenade."
+        },
+        {
+          "name": "Le souk El Had",
+          "desc": "L'un des plus grands souks du Maroc.",
+          "name_en": "Souk El Had",
+          "desc_en": "One of the biggest souks in Morocco."
+        },
+        {
+          "name": "La marina",
+          "desc": "Pour une balade et un café au bord de l'eau.",
+          "name_en": "The marina",
+          "desc_en": "For a stroll and a coffee by the water."
+        }
+      ]
+    },
+    {
+      "id": "casablanca",
+      "name": "Casablanca",
+      "emoji": "🏙️",
+      "lat": 33.5731,
+      "lon": -7.5898,
+      "memories": [],
+      "tips": [
+        {
+          "name": "La mosquée Hassan II",
+          "desc": "Construite en partie sur l'océan, l'une des plus grandes du monde.",
+          "name_en": "Hassan II Mosque",
+          "desc_en": "Partly built over the ocean, one of the largest mosques in the world."
+        },
+        {
+          "name": "La corniche d'Aïn Diab",
+          "desc": "Le bord de mer, ses plages et ses cafés.",
+          "name_en": "Ain Diab corniche",
+          "desc_en": "The seafront, with its beaches and cafés."
+        },
+        {
+          "name": "Le quartier des Habous",
+          "desc": "La « nouvelle médina », calme et pleine de charme.",
+          "name_en": "The Habous quarter",
+          "desc_en": "The 'new medina', calm and full of charm."
+        }
+      ]
+    },
+    {
+      "id": "rabat",
+      "name": "Rabat",
+      "emoji": "🏛️",
+      "lat": 34.0209,
+      "lon": -6.8416,
+      "memories": [],
+      "tips": [
+        {
+          "name": "La tour Hassan et le mausolée Mohammed V",
+          "desc": "Le minaret inachevé et le mausolée royal face à face.",
+          "name_en": "Hassan Tower and Mohammed V Mausoleum",
+          "desc_en": "The unfinished minaret facing the royal mausoleum."
+        },
+        {
+          "name": "La kasbah des Oudayas",
+          "desc": "Des ruelles blanches et bleues avec vue sur l'océan.",
+          "name_en": "Kasbah of the Udayas",
+          "desc_en": "White and blue alleys with a view of the ocean."
+        },
+        {
+          "name": "Le Chellah",
+          "desc": "Des ruines anciennes au milieu des jardins.",
+          "name_en": "The Chellah",
+          "desc_en": "Ancient ruins set among gardens."
+        },
+        {
+          "name": "La médina",
+          "desc": "Plus tranquille qu'ailleurs, parfaite pour flâner.",
+          "name_en": "The medina",
+          "desc_en": "Calmer than elsewhere, perfect for wandering."
+        }
+      ]
+    },
+    {
+      "id": "al-hoceima",
+      "name": "Al Hoceïma",
+      "emoji": "🌊",
+      "lat": 35.2517,
+      "lon": -3.9372,
+      "memories": [],
+      "tips": [
+        {
+          "name": "La plage Quemado",
+          "desc": "La plage en plein centre, à l'eau turquoise.",
+          "name_en": "Quemado beach",
+          "desc_en": "The beach right in town, with turquoise water."
+        },
+        {
+          "name": "Le parc national d'Al Hoceïma",
+          "desc": "Falaises, criques et nature préservée.",
+          "name_en": "Al Hoceima National Park",
+          "desc_en": "Cliffs, coves and unspoilt nature."
+        },
+        {
+          "name": "La plage de Sfiha",
+          "desc": "Une grande plage avec vue sur les îlots.",
+          "name_en": "Sfiha beach",
+          "desc_en": "A long beach looking out to the islets."
+        }
+      ],
+      "name_en": "Al Hoceima"
+    },
+    {
+      "id": "chefchaouen",
+      "name": "Chefchaouen",
+      "emoji": "💙",
+      "lat": 35.1688,
+      "lon": -5.2636,
+      "memories": [],
+      "tips": [
+        {
+          "name": "La médina bleue",
+          "desc": "Toutes les ruelles peintes en bleu, la ville la plus photogénique du Maroc.",
+          "name_en": "The blue medina",
+          "desc_en": "Every alley painted blue, Morocco's most photogenic town."
+        },
+        {
+          "name": "La place Outa el Hammam et la kasbah",
+          "desc": "La place principale, avec ses cafés et la kasbah ocre.",
+          "name_en": "Outa el Hammam square and the kasbah",
+          "desc_en": "The main square, with its cafés and the ochre kasbah."
+        },
+        {
+          "name": "Ras el-Maa",
+          "desc": "La source au pied de la ville, où l'eau coule de la montagne.",
+          "name_en": "Ras el-Maa",
+          "desc_en": "The spring at the foot of the town, where water flows from the mountain."
+        },
+        {
+          "name": "La mosquée espagnole",
+          "desc": "Un petit sentier jusqu'à la plus belle vue au coucher du soleil.",
+          "name_en": "The Spanish Mosque",
+          "desc_en": "A short trail up to the best sunset view."
+        }
+      ]
+    },
+    {
+      "id": "essaouira",
+      "name": "Essaouira",
+      "emoji": "⛵",
+      "lat": 31.5085,
+      "lon": -9.7595,
+      "memories": [],
+      "tips": [
+        {
+          "name": "La Skala",
+          "desc": "Les remparts face à l'océan et leurs canons.",
+          "name_en": "The Skala",
+          "desc_en": "The ocean-facing ramparts and their cannons."
+        },
+        {
+          "name": "Le port et ses barques bleues",
+          "desc": "Le port de pêche, animé et très coloré.",
+          "name_en": "The port and its blue boats",
+          "desc_en": "The fishing port, lively and very colourful."
+        },
+        {
+          "name": "La médina",
+          "desc": "Une médina classée à l'UNESCO, avec des galeries d'art.",
+          "name_en": "The medina",
+          "desc_en": "A UNESCO-listed medina full of art galleries."
+        },
+        {
+          "name": "La plage",
+          "desc": "Très venteuse, le paradis du kitesurf.",
+          "name_en": "The beach",
+          "desc_en": "Very windy, a paradise for kitesurfing."
+        }
+      ]
+    },
+    {
+      "id": "saint-malo",
+      "name": "Saint-Malo",
+      "emoji": "🏰",
+      "lat": 48.6493,
+      "lon": -2.0257,
+      "memories": [],
+      "tips": [
+        {
+          "name": "Les remparts",
+          "desc": "Le tour de la ville fortifiée à pied, avec vue sur la mer.",
+          "name_en": "The ramparts",
+          "desc_en": "Walk around the walled city with views of the sea."
+        },
+        {
+          "name": "Intra-muros",
+          "desc": "La vieille ville entourée de remparts, ses rues et ses crêperies.",
+          "name_en": "Intra-muros",
+          "desc_en": "The old walled town, its streets and crêperies."
+        },
+        {
+          "name": "Le Fort National et le Grand Bé",
+          "desc": "Accessibles à pied à marée basse.",
+          "name_en": "Fort National and Grand Bé",
+          "desc_en": "Reachable on foot at low tide."
+        }
+      ]
+    },
+    {
+      "id": "douai",
+      "name": "Douai",
+      "emoji": "📚",
+      "lat": 50.3714,
+      "lon": 3.08,
+      "tips": [
+        {
+          "name": "Le beffroi",
+          "desc": "Classé à l'UNESCO, avec son carillon et la vue d'en haut.",
+          "name_en": "The belfry",
+          "desc_en": "A UNESCO site, with its carillon and the view from the top."
+        },
+        {
+          "name": "Le musée de la Chartreuse",
+          "desc": "Un musée des beaux-arts dans un ancien monastère.",
+          "name_en": "Musée de la Chartreuse",
+          "desc_en": "A fine arts museum in a former monastery."
+        },
+        {
+          "name": "Les bords de la Scarpe",
+          "desc": "Une balade tranquille le long de l'eau.",
+          "name_en": "The Scarpe riverbanks",
+          "desc_en": "A quiet walk along the water."
+        },
+        {
+          "name": "Les fêtes de Gayant",
+          "desc": "Début juillet, la famille de géants défile dans la ville.",
+          "name_en": "The Gayant festival",
+          "desc_en": "In early July, the family of giants parades through town."
+        }
+      ],
+      "memories": [
+        {
+          "id": "douai-piia",
+          "title": "Mon année de PIIA",
+          "date": "",
+          "photos": [],
+          "text": "C'est ici que je fais mon année de PIIA à IMT Nord Europe.",
+          "title_en": "My PIIA year",
+          "text_en": "This is where I'm doing my PIIA year at IMT Nord Europe."
+        }
+      ]
+    },
+    {
+      "id": "villeneuve-d-ascq",
+      "name": "Villeneuve-d'Ascq",
+      "emoji": "💼",
+      "lat": 50.6233,
+      "lon": 3.145,
+      "tips": [
+        {
+          "name": "Le LaM",
+          "desc": "Le musée d'art moderne, d'art contemporain et d'art brut, dans un grand parc.",
+          "name_en": "LaM",
+          "desc_en": "The museum of modern, contemporary and outsider art, in a big park."
+        },
+        {
+          "name": "Le lac du Héron",
+          "desc": "Le grand parc avec ses lacs, pour marcher ou courir.",
+          "name_en": "Lac du Héron",
+          "desc_en": "The big park and its lakes, for walking or running."
+        },
+        {
+          "name": "Asnapio",
+          "desc": "Un parc archéologique avec des reconstitutions d'habitats anciens.",
+          "name_en": "Asnapio",
+          "desc_en": "An archaeological park with reconstructed ancient dwellings."
+        },
+        {
+          "name": "Le stade Pierre-Mauroy",
+          "desc": "Le grand stade du LOSC, pour un match ou un concert.",
+          "name_en": "Stade Pierre-Mauroy",
+          "desc_en": "LOSC's big stadium, for a match or a concert."
+        }
+      ],
+      "memories": [
+        {
+          "id": "vda-forum",
+          "title": "Forum et entretien",
+          "date": "",
+          "photos": [],
+          "text": "J'y suis allée pour le forum entreprises et pour passer mon entretien.",
+          "title_en": "Career fair and interview",
+          "text_en": "I came here for the company career fair and for my interview."
+        }
+      ]
+    },
+    {
+      "id": "mont-saint-michel",
+      "name": "Mont-Saint-Michel",
+      "emoji": "⛪",
+      "lat": 48.6361,
+      "lon": -1.5115,
+      "memories": [],
+      "tips": [
+        {
+          "name": "L'abbaye",
+          "desc": "Au sommet du mont, la vue sur la baie est incroyable.",
+          "name_en": "The abbey",
+          "desc_en": "At the top of the mount, with an incredible view over the bay."
+        },
+        {
+          "name": "La Grande Rue",
+          "desc": "La rue médiévale qui monte vers l'abbaye.",
+          "name_en": "The Grande Rue",
+          "desc_en": "The medieval street climbing up to the abbey."
+        },
+        {
+          "name": "Les marées",
+          "desc": "Parmi les plus fortes d'Europe : à voir, mais à ne pas sous-estimer !",
+          "name_en": "The tides",
+          "desc_en": "Among the strongest in Europe: worth seeing, but don't underestimate them!"
+        }
+      ]
+    },
+    {
+      "id": "paris",
+      "name": "Paris",
+      "emoji": "🗼",
+      "lat": 48.8566,
+      "lon": 2.3522,
+      "memories": [
+        {
+          "id": "paris-soeur",
+          "title": "3 jours avec ma sœur",
+          "date": "",
+          "photos": [],
+          "text": "Je suis allée à Paris avec ma sœur, on y est restées 3 jours. C'était trop bien !",
+          "title_en": "3 days with my sister",
+          "text_en": "I went to Paris with my sister and we stayed 3 days. It was amazing!"
+        }
+      ],
+      "tips": [
+        {
+          "name": "La tour Eiffel",
+          "desc": "L'incontournable, encore plus belle quand elle scintille le soir.",
+          "name_en": "The Eiffel Tower",
+          "desc_en": "The must-see, even better when it sparkles at night."
+        },
+        {
+          "name": "Le Louvre",
+          "desc": "Le plus grand musée du monde et sa pyramide de verre.",
+          "name_en": "The Louvre",
+          "desc_en": "The world's largest museum and its glass pyramid."
+        },
+        {
+          "name": "Montmartre et le Sacré-Cœur",
+          "desc": "Le quartier des artistes et la vue sur tout Paris.",
+          "name_en": "Montmartre and Sacré-Cœur",
+          "desc_en": "The artists' quarter and a view over the whole city."
+        },
+        {
+          "name": "Notre-Dame et les bords de Seine",
+          "desc": "Balade le long des quais, entre l'île de la Cité et le Quartier latin.",
+          "name_en": "Notre-Dame and the Seine",
+          "desc_en": "A walk along the river between Île de la Cité and the Latin Quarter."
+        }
+      ]
+    },
+    {
+      "id": "la-rochelle",
+      "name": "La Rochelle",
+      "emoji": "⚓",
+      "lat": 46.1603,
+      "lon": -1.1511,
+      "memories": [],
+      "tips": [
+        {
+          "name": "Le Vieux-Port et ses tours",
+          "desc": "L'entrée du port gardée par les tours de la Chaîne et Saint-Nicolas.",
+          "name_en": "The Old Port and its towers",
+          "desc_en": "The harbour entrance guarded by the Chain and Saint-Nicolas towers."
+        },
+        {
+          "name": "L'aquarium",
+          "desc": "L'un des plus grands aquariums d'Europe.",
+          "name_en": "The aquarium",
+          "desc_en": "One of the largest aquariums in Europe."
+        },
+        {
+          "name": "Les rues à arcades",
+          "desc": "Le centre historique et ses rues couvertes.",
+          "name_en": "The arcaded streets",
+          "desc_en": "The historic centre and its covered streets."
+        },
+        {
+          "name": "L'île de Ré",
+          "desc": "Juste à côté, à rejoindre par le pont, idéale à vélo.",
+          "name_en": "Île de Ré",
+          "desc_en": "Right next door, over the bridge, perfect by bike."
+        }
+      ]
     },
     {
       "id": "poitiers",
@@ -51,33 +643,47 @@
           "title": "Échange interculturel",
           "date": "",
           "photos": [],
-          "text": "J'ai eu l'opportunité de découvrir Poitiers grâce à un échange interculturel. J'y ai rencontré Mélanie, qui m'a présenté ses copines.\n\nJ'en garde un super souvenir : on a pu partager nos cultures différentes."
+          "text": "J'ai eu l'opportunité de découvrir Poitiers grâce à un échange interculturel. J'y ai rencontré Mélanie, qui m'a présenté ses copines.\n\nJ'en garde un super souvenir : on a pu partager nos cultures différentes.",
+          "title_en": "Intercultural exchange",
+          "text_en": "I got to discover Poitiers through an intercultural exchange. I met Mélanie there, who introduced me to her friends.\n\nI have great memories of it: we got to share our different cultures."
         }
       ],
       "tips": [
         {
           "name": "Notre-Dame-la-Grande",
-          "desc": "L'église romane emblématique de la ville, avec sa façade sculptée, place Charles-de-Gaulle."
+          "desc": "L'église romane emblématique de la ville, avec sa façade sculptée, place Charles-de-Gaulle.",
+          "name_en": "Notre-Dame-la-Grande",
+          "desc_en": "The city's iconic Romanesque church and its carved façade, on Place Charles-de-Gaulle."
         },
         {
           "name": "Palais des Comtes de Poitou",
-          "desc": "L'un des plus beaux ensembles médiévaux de France ; la salle des Pas Perdus se visite gratuitement."
+          "desc": "L'un des plus beaux ensembles médiévaux de France ; la salle des Pas Perdus se visite gratuitement.",
+          "name_en": "Palace of the Counts of Poitou",
+          "desc_en": "One of the finest medieval buildings in France; the Salle des Pas Perdus is free to visit."
         },
         {
           "name": "Cathédrale Saint-Pierre & Baptistère Saint-Jean",
-          "desc": "Une immense cathédrale et l'un des plus anciens monuments chrétiens de France, à deux pas."
+          "desc": "Une immense cathédrale et l'un des plus anciens monuments chrétiens de France, à deux pas.",
+          "name_en": "Saint-Pierre Cathedral & Saint-Jean Baptistery",
+          "desc_en": "A huge cathedral and one of the oldest Christian buildings in France, side by side."
         },
         {
           "name": "Musée Sainte-Croix",
-          "desc": "Archéologie et beaux-arts, avec des sculptures de Camille Claudel et de Maillol."
+          "desc": "Archéologie et beaux-arts, avec des sculptures de Camille Claudel et de Maillol.",
+          "name_en": "Sainte-Croix Museum",
+          "desc_en": "Archaeology and fine arts, with sculptures by Camille Claudel and Maillol."
         },
         {
           "name": "Parc de Blossac & bords du Clain",
-          "desc": "Pour une pause verte en ville."
+          "desc": "Pour une pause verte en ville.",
+          "name_en": "Blossac Park & the Clain riverside",
+          "desc_en": "For a green break in town."
         },
         {
           "name": "Le Futuroscope",
-          "desc": "Le parc d'attractions à quelques kilomètres, à faire entre amis."
+          "desc": "Le parc d'attractions à quelques kilomètres, à faire entre amis.",
+          "name_en": "Futuroscope",
+          "desc_en": "The theme park a few kilometres away, fun with friends."
         }
       ],
       "name": "Poitiers",
@@ -86,49 +692,418 @@
       "lon": 0.3404
     },
     {
-      "id": "espagne",
+      "id": "chatellerault",
+      "memories": [
+        {
+          "id": "chat-iut",
+          "title": "Mes deux ans à l'IUT",
+          "date": "",
+          "photos": [],
+          "text": "Ici, j'ai passé deux ans de ma vie : c'est là que j'ai fait mon DUT, et j'y ai rencontré plein de personnes.\n\nCe que j'aime dans cette ville : elle est petite, et à mon avis c'est un bon départ pour commencer ses études. Ce n'est pas vraiment une ville étudiante, mais comme c'est petit, c'est dur de s'y perdre !",
+          "title_en": "My two years at the IUT",
+          "text_en": "I spent two years of my life here: this is where I did my DUT, and I met lots of people.\n\nWhat I love about this town: it's small, and I think it's a great place to start university. It's not really a student town, but since it's small, it's hard to get lost!"
+        }
+      ],
+      "tips": [
+        {
+          "name": "Le centre-ville ancien",
+          "desc": "Mon conseil n°1 ! Ville d'art et d'histoire : ruelles, hôtels particuliers et visites guidées sur la Renaissance ou le Moyen Âge.",
+          "name_en": "The old town centre",
+          "desc_en": "My No. 1 tip! A town of art and history: narrow streets, mansions and guided tours on the Renaissance or the Middle Ages."
+        },
+        {
+          "name": "Le pont Henri-IV",
+          "desc": "Achevé au début du XVIIe siècle, avec ses tours rondes. Classé monument historique, il relie le centre au quartier de Châteauneuf.",
+          "name_en": "Henri IV Bridge",
+          "desc_en": "Completed in the early 17th century, with its round towers. A listed monument linking the centre to the Châteauneuf district."
+        },
+        {
+          "name": "La Manu & le Grand Atelier",
+          "desc": "L'ancienne manufacture d'armes, devenue un quartier culturel avec un musée d'art et d'industrie.",
+          "name_en": "La Manu & the Grand Atelier",
+          "desc_en": "The former arms factory, now a cultural quarter with a museum of art and industry."
+        },
+        {
+          "name": "Les quais de la Vienne",
+          "desc": "Balade le long de l'eau ; l'été, croisière commentée sur le bateau Jehan Martin.",
+          "name_en": "The Vienne riverside",
+          "desc_en": "A walk along the water; in summer, a guided cruise on the Jehan Martin boat."
+        }
+      ],
+      "name": "Châtellerault",
+      "emoji": "🎓",
+      "lat": 46.8178,
+      "lon": 0.5461
+    },
+    {
+      "id": "marseille",
+      "name": "Marseille",
+      "emoji": "☀️",
+      "lat": 43.2965,
+      "lon": 5.3698,
       "memories": [],
-      "tips": [],
-      "name": "España",
+      "tips": [
+        {
+          "name": "Notre-Dame-de-la-Garde",
+          "desc": "La « Bonne Mère » qui veille sur la ville, avec la plus belle vue.",
+          "name_en": "Notre-Dame-de-la-Garde",
+          "desc_en": "The 'Bonne Mère' watching over the city, with the best view."
+        },
+        {
+          "name": "Le Vieux-Port",
+          "desc": "Le cœur de la ville, avec le marché aux poissons le matin.",
+          "name_en": "The Old Port",
+          "desc_en": "The heart of the city, with the fish market in the morning."
+        },
+        {
+          "name": "Le Mucem et le fort Saint-Jean",
+          "desc": "Le musée au bord de la mer et sa passerelle.",
+          "name_en": "Mucem and Fort Saint-Jean",
+          "desc_en": "The seaside museum and its footbridge."
+        },
+        {
+          "name": "Le Panier",
+          "desc": "Le plus vieux quartier, coloré et plein de street art.",
+          "name_en": "Le Panier",
+          "desc_en": "The oldest neighbourhood, colourful and full of street art."
+        }
+      ]
+    },
+    {
+      "id": "cassis",
+      "name": "Cassis",
+      "emoji": "🏝️",
+      "lat": 43.214,
+      "lon": 5.5396,
+      "memories": [],
+      "tips": [
+        {
+          "name": "Les calanques",
+          "desc": "Port-Miou, Port-Pin et En-Vau : eau turquoise et falaises blanches, à pied ou en bateau.",
+          "name_en": "The calanques",
+          "desc_en": "Port-Miou, Port-Pin and En-Vau: turquoise water and white cliffs, on foot or by boat."
+        },
+        {
+          "name": "Le cap Canaille",
+          "desc": "Les plus hautes falaises maritimes de France, avec une vue folle.",
+          "name_en": "Cap Canaille",
+          "desc_en": "Among the highest sea cliffs in France, with an amazing view."
+        },
+        {
+          "name": "Le port",
+          "desc": "Un petit port coloré, parfait pour une glace.",
+          "name_en": "The harbour",
+          "desc_en": "A small, colourful harbour, perfect for an ice cream."
+        }
+      ]
+    },
+    {
+      "id": "aix-en-provence",
+      "name": "Aix-en-Provence",
+      "emoji": "⛲",
+      "lat": 43.5297,
+      "lon": 5.4474,
+      "memories": [],
+      "tips": [
+        {
+          "name": "Le cours Mirabeau",
+          "desc": "La grande avenue bordée de platanes, de fontaines et de cafés.",
+          "name_en": "Cours Mirabeau",
+          "desc_en": "The grand avenue lined with plane trees, fountains and cafés."
+        },
+        {
+          "name": "La vieille ville et ses fontaines",
+          "desc": "On les surnomme « la ville aux mille fontaines ».",
+          "name_en": "The old town and its fountains",
+          "desc_en": "Nicknamed 'the city of a thousand fountains'."
+        },
+        {
+          "name": "L'atelier de Cézanne",
+          "desc": "L'atelier du peintre, resté presque comme il l'a laissé.",
+          "name_en": "Cézanne's studio",
+          "desc_en": "The painter's studio, kept almost as he left it."
+        },
+        {
+          "name": "La montagne Sainte-Victoire",
+          "desc": "La montagne peinte par Cézanne, super pour une randonnée.",
+          "name_en": "Mont Sainte-Victoire",
+          "desc_en": "The mountain Cézanne painted, great for a hike."
+        }
+      ]
+    },
+    {
+      "id": "san-sebastian",
+      "name": "San Sebastián",
+      "emoji": "🏖️",
+      "lat": 43.3183,
+      "lon": -1.9812,
+      "memories": [],
+      "tips": [
+        {
+          "name": "La plage de La Concha",
+          "desc": "L'une des plus belles plages urbaines d'Europe.",
+          "name_en": "La Concha beach",
+          "desc_en": "One of the most beautiful city beaches in Europe."
+        },
+        {
+          "name": "Le mont Igueldo",
+          "desc": "Monter en funiculaire pour la vue sur toute la baie.",
+          "name_en": "Monte Igueldo",
+          "desc_en": "Take the funicular up for a view over the whole bay."
+        },
+        {
+          "name": "La vieille ville et ses pintxos",
+          "desc": "Le quartier où l'on va de bar en bar pour goûter les pintxos.",
+          "name_en": "The old town and its pintxos",
+          "desc_en": "The neighbourhood where you hop from bar to bar tasting pintxos."
+        },
+        {
+          "name": "Le Peine del Viento",
+          "desc": "Les sculptures en acier battues par les vagues, au bout de la plage d'Ondarreta.",
+          "name_en": "The Peine del Viento",
+          "desc_en": "Steel sculptures battered by the waves at the end of Ondarreta beach."
+        }
+      ]
+    },
+    {
+      "id": "madrid",
+      "name": "Madrid",
       "emoji": "🇪🇸",
-      "lat": 40.2,
-      "lon": -3.7
+      "lat": 40.4168,
+      "lon": -3.7038,
+      "memories": [],
+      "tips": [
+        {
+          "name": "Le musée du Prado",
+          "desc": "L'un des plus grands musées d'art du monde.",
+          "name_en": "The Prado Museum",
+          "desc_en": "One of the greatest art museums in the world."
+        },
+        {
+          "name": "Le parc du Retiro",
+          "desc": "Le grand parc, son lac et ses barques.",
+          "name_en": "Retiro Park",
+          "desc_en": "The big park, its lake and rowing boats."
+        },
+        {
+          "name": "La Plaza Mayor et la Puerta del Sol",
+          "desc": "Les places historiques du centre-ville.",
+          "name_en": "Plaza Mayor and Puerta del Sol",
+          "desc_en": "The historic squares in the city centre."
+        },
+        {
+          "name": "Le Palais royal",
+          "desc": "Immense et magnifique, juste à côté de la cathédrale de l'Almudena.",
+          "name_en": "The Royal Palace",
+          "desc_en": "Huge and stunning, right next to Almudena Cathedral."
+        }
+      ]
     },
     {
-      "id": "pays-bas",
+      "id": "bilbao",
+      "name": "Bilbao",
+      "emoji": "🎨",
+      "lat": 43.263,
+      "lon": -2.935,
       "memories": [],
-      "tips": [],
-      "name": "Nederland",
+      "tips": [
+        {
+          "name": "Le musée Guggenheim",
+          "desc": "Le bâtiment en titane de Frank Gehry et le grand chien en fleurs « Puppy ».",
+          "name_en": "The Guggenheim Museum",
+          "desc_en": "Frank Gehry's titanium building and the giant flower dog 'Puppy'."
+        },
+        {
+          "name": "Le Casco Viejo",
+          "desc": "La vieille ville, ses « sept rues » et ses bars à pintxos.",
+          "name_en": "The Casco Viejo",
+          "desc_en": "The old town, its 'seven streets' and pintxos bars."
+        },
+        {
+          "name": "Le funiculaire d'Artxanda",
+          "desc": "Pour une vue panoramique sur la ville.",
+          "name_en": "The Artxanda funicular",
+          "desc_en": "For a panoramic view over the city."
+        },
+        {
+          "name": "Les bords de la ría",
+          "desc": "Une longue promenade le long de l'eau jusqu'au Guggenheim.",
+          "name_en": "The riverside",
+          "desc_en": "A long walk along the estuary to the Guggenheim."
+        }
+      ]
+    },
+    {
+      "id": "maastricht",
+      "name": "Maastricht",
       "emoji": "🇳🇱",
-      "lat": 52.2,
-      "lon": 5.5
+      "lat": 50.8514,
+      "lon": 5.691,
+      "memories": [],
+      "tips": [
+        {
+          "name": "Le Vrijthof",
+          "desc": "La grande place bordée de terrasses et d'églises.",
+          "name_en": "The Vrijthof",
+          "desc_en": "The main square lined with terraces and churches."
+        },
+        {
+          "name": "La librairie Dominicanen",
+          "desc": "Une librairie installée dans une ancienne église gothique.",
+          "name_en": "Dominicanen bookshop",
+          "desc_en": "A bookshop set inside a former Gothic church."
+        },
+        {
+          "name": "Le pont Saint-Servais",
+          "desc": "Le plus vieux pont des Pays-Bas, sur la Meuse.",
+          "name_en": "Saint Servatius Bridge",
+          "desc_en": "The oldest bridge in the Netherlands, over the Meuse."
+        },
+        {
+          "name": "Les grottes du Sint-Pietersberg",
+          "desc": "Des kilomètres de galeries creusées dans la colline.",
+          "name_en": "Sint-Pietersberg caves",
+          "desc_en": "Kilometres of tunnels dug into the hill."
+        }
+      ]
     },
     {
-      "id": "allemagne",
+      "id": "cologne",
+      "name": "Köln",
+      "emoji": "⛪",
+      "lat": 50.9375,
+      "lon": 6.9603,
       "memories": [],
-      "tips": [],
-      "name": "Deutschland",
+      "tips": [
+        {
+          "name": "La cathédrale (Kölner Dom)",
+          "desc": "La cathédrale gothique géante, classée à l'UNESCO ; on peut monter tout en haut.",
+          "name_en": "Cologne Cathedral",
+          "desc_en": "The giant Gothic cathedral, a UNESCO site; you can climb to the top."
+        },
+        {
+          "name": "Le pont Hohenzollern",
+          "desc": "Le pont couvert de cadenas d'amoureux, avec vue sur la cathédrale.",
+          "name_en": "Hohenzollern Bridge",
+          "desc_en": "The bridge covered in love locks, with a view of the cathedral."
+        },
+        {
+          "name": "Le musée du Chocolat",
+          "desc": "Au bord du Rhin, avec sa fontaine de chocolat.",
+          "name_en": "The Chocolate Museum",
+          "desc_en": "On the Rhine, with its chocolate fountain."
+        },
+        {
+          "name": "La vieille ville",
+          "desc": "Ses maisons colorées et ses brasseries au bord du Rhin.",
+          "name_en": "The old town",
+          "desc_en": "Its colourful houses and brewpubs along the Rhine."
+        }
+      ],
+      "name_en": "Cologne"
+    },
+    {
+      "id": "aachen",
+      "name": "Aachen",
       "emoji": "🇩🇪",
-      "lat": 51.1,
-      "lon": 10.4
+      "lat": 50.7753,
+      "lon": 6.0839,
+      "memories": [],
+      "tips": [
+        {
+          "name": "La cathédrale d'Aix-la-Chapelle",
+          "desc": "La chapelle de Charlemagne, l'un des tout premiers sites UNESCO.",
+          "name_en": "Aachen Cathedral",
+          "desc_en": "Charlemagne's chapel, one of the very first UNESCO sites."
+        },
+        {
+          "name": "L'hôtel de ville et la place du marché",
+          "desc": "Le centre historique, très animé.",
+          "name_en": "Town hall and market square",
+          "desc_en": "The lively historic centre."
+        },
+        {
+          "name": "Les Printen",
+          "desc": "Les pains d'épices locaux, à goûter absolument.",
+          "name_en": "Aachener Printen",
+          "desc_en": "The local gingerbread, a must-try."
+        },
+        {
+          "name": "L'Elisenbrunnen",
+          "desc": "La fontaine des sources thermales de la ville.",
+          "name_en": "The Elisenbrunnen",
+          "desc_en": "The pavilion fountain of the town's thermal springs."
+        }
+      ]
     },
     {
       "id": "luxembourg",
-      "memories": [],
-      "tips": [],
-      "name": "Lëtzebuerg",
+      "name": "Luxembourg",
       "emoji": "🇱🇺",
-      "lat": 49.8,
-      "lon": 6.1
+      "lat": 49.6116,
+      "lon": 6.1319,
+      "memories": [],
+      "tips": [
+        {
+          "name": "Les casemates du Bock",
+          "desc": "Des galeries souterraines creusées dans le rocher.",
+          "name_en": "The Bock Casemates",
+          "desc_en": "Underground tunnels carved into the rock."
+        },
+        {
+          "name": "Le chemin de la Corniche",
+          "desc": "« Le plus beau balcon d'Europe », avec vue sur la vieille ville.",
+          "name_en": "The Chemin de la Corniche",
+          "desc_en": "'Europe's most beautiful balcony', overlooking the old town."
+        },
+        {
+          "name": "Le Grund",
+          "desc": "Le quartier en bas, au bord de l'Alzette.",
+          "name_en": "The Grund",
+          "desc_en": "The lower town, along the Alzette river."
+        },
+        {
+          "name": "Le palais grand-ducal",
+          "desc": "La résidence du Grand-Duc, en plein centre.",
+          "name_en": "The Grand Ducal Palace",
+          "desc_en": "The Grand Duke's residence, right in the centre."
+        }
+      ]
     },
     {
       "id": "belgique",
       "memories": [],
-      "tips": [],
+      "tips": [
+        {
+          "name": "La Grand-Place de Bruxelles",
+          "desc": "L'une des plus belles places du monde.",
+          "name_en": "Grand-Place, Brussels",
+          "desc_en": "One of the most beautiful squares in the world."
+        },
+        {
+          "name": "Bruges",
+          "desc": "Ses canaux et ses maisons médiévales.",
+          "name_en": "Bruges",
+          "desc_en": "Its canals and medieval houses."
+        },
+        {
+          "name": "Gand",
+          "desc": "Une ville étudiante pleine de charme, avec son château.",
+          "name_en": "Ghent",
+          "desc_en": "A charming student city with its own castle."
+        },
+        {
+          "name": "Gaufres et chocolat",
+          "desc": "À goûter dans chaque ville !",
+          "name_en": "Waffles and chocolate",
+          "desc_en": "To taste in every city!"
+        }
+      ],
       "name": "Belgique",
       "emoji": "🇧🇪",
       "lat": 50.6,
-      "lon": 4.6
+      "lon": 4.6,
+      "name_en": "Belgium"
     }
   ]
 }

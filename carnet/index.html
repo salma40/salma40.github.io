@@ -24,6 +24,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 #map svg{width:100%;height:100%;display:block;cursor:grab}
 #map svg:active{cursor:grabbing}
 .country{fill:var(--land);stroke:var(--border);stroke-width:.7px;vector-effect:non-scaling-stroke;transition:fill .4s}
+.country.wish{fill:#ffe9a6;stroke:#e5bd4f}
+.country{cursor:pointer}
 .country.visited{fill:var(--visited);stroke:#7cc7a0}
 body.adding #map svg{cursor:crosshair}
 
@@ -202,40 +204,74 @@ let LANG = "fr"; try { const s = localStorage.getItem("sl-lang"); LANG = (s === 
 const tx = (fr, en) => LANG === "en" ? en : fr;
 const pl = (n, fr1, frN, en1, enN) => n + " " + (n > 1 ? tx(frN, enN) : tx(fr1, en1));
 const fmtDate = d => { if(!d) return ""; const x = new Date(d + "T12:00:00"); return isNaN(x) ? "" : x.toLocaleDateString(LANG === "en" ? "en-GB" : "fr-FR",{day:"numeric",month:"long",year:"numeric"}); };
-const photoUrl = p => typeof p === "string" ? p : (p.url || ("/_blob/" + p.id));
+const FRESH = {};
+const photoUrl = p => typeof p === "string" ? (FRESH[p] || p) : (p.url || p.path || "");
 
-/* ---------- state & storage ---------- */
+/* ---------- state & storage (GitHub) ---------- */
 let places = [];
-let mode = "local";      // "local" | "db"
 let canEdit = false;
-let db = null, assets = null;
-const LS = "carnet-voyage-v1";
-
-function loadLocal(){ try { const r = localStorage.getItem(LS); places = r ? JSON.parse(r) : []; } catch(e){ places = []; } }
-function saveLocal(){ try { localStorage.setItem(LS, JSON.stringify(places)); } catch(e){ toast("⚠️ Stockage plein sur cet appareil"); } }
-
-function cleanPlace(p){
-  return { name:p.name, emoji:p.emoji, lat:p.lat, lon:p.lon, created:p.created || Date.now(), tips:(p.tips||[]).map(x => ({name:x.name, desc:x.desc||""})),
-    memories:(p.memories||[]).map(m => ({ id:m.id, title:m.title, date:m.date, text:m.text,
-      photos:(m.photos||[]).map(ph => mode === "db" ? { id:ph.id } : { id:ph.id, url:ph.url }) })) };
+let RAW = [], WISH = [];
+const OWNER = "salma40", REPO = "salma40.github.io", BR = "main", JSONP = "carnet/carnet.json", TK = "carnet-gh-token";
+let TOKEN = null, SHA = null;
+const api = (path, opt = {}) => fetch("https://api.github.com/repos/" + OWNER + "/" + REPO + path, { cache:"no-store", ...opt,
+  headers:{ Accept:"application/vnd.github+json", Authorization:"Bearer " + TOKEN, ...(opt.headers || {}) } });
+const utf8b64 = s => { const b = new TextEncoder().encode(s); let bin = ""; for (let i = 0; i < b.length; i += 0x8000) bin += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(bin); };
+const b64utf8 = s => new TextDecoder().decode(Uint8Array.from(atob(String(s).replace(/\s/g, "")), c => c.charCodeAt(0)));
+async function ghGetJson(){
+  const r = await api("/contents/" + JSONP + "?ref=" + BR + "&t=" + Date.now());
+  if (!r.ok) throw { gh:r.status };
+  const j = await r.json(); SHA = j.sha;
+  return JSON.parse(b64utf8(j.content));
+}
+const ghPut = (path, b64, message, sha) => api("/contents/" + path, { method:"PUT", body:JSON.stringify({ message, content:b64, branch:BR, ...(sha ? { sha } : {}) }) });
+let saving = Promise.resolve();
+function queueSave(msg){ const run = () => saveNow(msg); saving = saving.then(run, run); return saving; }
+async function saveNow(msg){
+  const body = JSON.stringify({ places:RAW, wishlist:WISH }, null, 2) + "\n";
+  for (let k = 0; k < 2; k++){
+    const r = await ghPut(JSONP, utf8b64(body), msg || "Carnet : mise à jour", SHA);
+    if (r.ok){ SHA = (await r.json()).content.sha; return; }
+    if ((r.status === 409 || r.status === 422) && k === 0){ const rr = await api("/contents/" + JSONP + "?ref=" + BR + "&t=" + Date.now()); if (rr.ok) SHA = (await rr.json()).sha; continue; }
+    throw { gh:r.status };
+  }
+}
+function mergeRaw(p){
+  const sfx = LANG === "en" ? "_en" : "";
+  let r = RAW.find(x => x.id === p.id);
+  if (!r){ r = { id:p.id, name:p.name, memories:[], tips:[] }; RAW.push(r); }
+  r.emoji = p.emoji; r.lat = p.lat; r.lon = p.lon;
+  r["name" + sfx] = p.name;
+  const oldM = new Map((r.memories || []).map(m => [m.id, m]));
+  r.memories = (p.memories || []).map(m => {
+    const n = { ...(oldM.get(m.id) || { id:m.id }) };
+    n.date = m.date || ""; n.photos = (m.photos || []).map(ph => typeof ph === "string" ? ph : (ph.path || ph.url || ""));
+    n["title" + sfx] = m.title || ""; n["text" + sfx] = m.text || "";
+    if (n.title === undefined) n.title = m.title || ""; if (n.text === undefined) n.text = m.text || "";
+    return n; });
+  const oldT = new Map((r.tips || []).map(x => [tr(x, "name"), x]));
+  r.tips = (p.tips || []).map(x => {
+    const n = { ...(oldT.get(x.name) || {}) };
+    n["name" + sfx] = x.name; n["desc" + sfx] = x.desc || "";
+    if (!n.name) n.name = x.name; if (n.desc === undefined) n.desc = x.desc || "";
+    return n; });
 }
 async function persistPlace(p){
-  const i = places.findIndex(x => x.id === p.id);
-  if (i >= 0) places[i] = p; else places.push(p);
-  refresh();
-  if (mode === "db") await db.collection("places").doc(p.id).set(cleanPlace(p));
-  else saveLocal();
+  mergeRaw(p); build(); refresh();
+  await queueSave("Carnet : " + p.name);
 }
 async function removePlace(p){
-  places = places.filter(x => x.id !== p.id);
-  refresh();
-  if (mode === "db") {
-    await db.collection("places").doc(p.id).delete();
-    for (const m of p.memories || []) for (const ph of m.photos || []) dropAsset(ph);
-  } else saveLocal();
+  RAW = RAW.filter(x => x.id !== p.id); build(); refresh();
+  await queueSave("Carnet : suppression de " + p.name);
+  for (const m of p.memories || []) for (const ph of m.photos || []) dropAsset(ph);
 }
-function dropAsset(ph){ if (mode === "db" && assets && ph.id) assets.delete(ph.id).catch(()=>{}); }
-
+async function dropAsset(ph){
+  if (!canEdit || typeof ph !== "string" || !ph.startsWith("photos/")) return;
+  try {
+    const r = await api("/contents/carnet/" + ph + "?ref=" + BR); if (!r.ok) return;
+    const j = await r.json();
+    await api("/contents/carnet/" + ph, { method:"DELETE", body:JSON.stringify({ message:"Carnet : photo supprimée", sha:j.sha, branch:BR }) });
+  } catch(e){}
+}
 async function compress(file, max, q){
   const url = URL.createObjectURL(file);
   try {
@@ -249,13 +285,32 @@ async function compress(file, max, q){
 }
 const blobToDataUrl = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); });
 async function storePhoto(file){
-  if (mode === "db" && assets) {
-    const blob = await compress(file, 1800, .85);
-    const r = await assets.upload(blob);
-    return { id:r.id, url:r.url };
+  const blob = await compress(file, 1600, .82);
+  const path = "photos/" + uid() + ".jpg";
+  const b64 = (await blobToDataUrl(blob)).split(",")[1];
+  const r = await ghPut("carnet/" + path, b64, "Carnet : nouvelle photo");
+  if (!r.ok) throw { gh:r.status };
+  FRESH[path] = URL.createObjectURL(blob);
+  return path;
+}
+async function ghLogin(tok, silent){
+  TOKEN = tok;
+  try {
+    const r = await api("");
+    if (!r.ok) throw { gh:r.status };
+    const j = await r.json();
+    if (!j.permissions || !j.permissions.push) throw { gh:403 };
+    const data = await ghGetJson();
+    RAW = data.places || []; WISH = data.wishlist || [];
+    try { localStorage.setItem(TK, tok); } catch(e){}
+    canEdit = true; build(); refresh();
+    return true;
+  } catch(e){
+    TOKEN = null;
+    if (e && e.gh === 401) { try { localStorage.removeItem(TK); } catch(_){} }
+    if (!silent) throw e;
+    return false;
   }
-  const blob = await compress(file, 900, .72);
-  return { id:uid(), url: await blobToDataUrl(blob) };
 }
 
 /* ---------- map ---------- */
@@ -309,9 +364,16 @@ $("zout").onclick = () => svg.transition().duration(350).call(zoom.scaleBy, .5);
 $("zfit").onclick = () => fitAll(true);
 
 /* countries visited */
+const NUM2A2 = {"716":"ZW","894":"ZM","887":"YE","704":"VN","862":"VE","336":"VA","548":"VU","860":"UZ","858":"UY","583":"FM","584":"MH","580":"MP","850":"VI","316":"GU","016":"AS","630":"PR","840":"US","239":"GS","086":"IO","654":"SH","612":"PN","660":"AI","238":"FK","136":"KY","060":"BM","092":"VG","796":"TC","500":"MS","832":"JE","831":"GG","833":"IM","826":"GB","784":"AE","804":"UA","800":"UG","795":"TM","792":"TR","788":"TN","780":"TT","776":"TO","768":"TG","626":"TL","764":"TH","834":"TZ","762":"TJ","158":"TW","760":"SY","756":"CH","752":"SE","748":"SZ","740":"SR","728":"SS","729":"SD","144":"LK","724":"ES","410":"KR","710":"ZA","706":"SO","090":"SB","703":"SK","705":"SI","702":"SG","694":"SL","690":"SC","688":"RS","686":"SN","682":"SA","678":"ST","674":"SM","882":"WS","670":"VC","662":"LC","659":"KN","646":"RW","643":"RU","642":"RO","634":"QA","620":"PT","616":"PL","608":"PH","604":"PE","600":"PY","598":"PG","591":"PA","585":"PW","586":"PK","512":"OM","578":"NO","408":"KP","566":"NG","562":"NE","558":"NI","554":"NZ","570":"NU","184":"CK","528":"NL","533":"AW","531":"CW","524":"NP","520":"NR","516":"NA","508":"MZ","504":"MA","732":"EH","499":"ME","496":"MN","498":"MD","492":"MC","484":"MX","480":"MU","478":"MR","470":"MT","466":"ML","462":"MV","458":"MY","454":"MW","450":"MG","807":"MK","442":"LU","440":"LT","438":"LI","434":"LY","430":"LR","426":"LS","422":"LB","428":"LV","418":"LA","417":"KG","414":"KW","296":"KI","404":"KE","398":"KZ","400":"JO","392":"JP","388":"JM","380":"IT","376":"IL","275":"PS","372":"IE","368":"IQ","364":"IR","360":"ID","356":"IN","352":"IS","348":"HU","340":"HN","332":"HT","328":"GY","624":"GW","324":"GN","320":"GT","308":"GD","300":"GR","288":"GH","276":"DE","268":"GE","270":"GM","266":"GA","250":"FR","666":"PM","876":"WF","663":"MF","652":"BL","258":"PF","540":"NC","260":"TF","248":"AX","246":"FI","242":"FJ","231":"ET","233":"EE","232":"ER","226":"GQ","222":"SV","818":"EG","218":"EC","214":"DO","212":"DM","262":"DJ","304":"GL","234":"FO","208":"DK","203":"CZ","196":"CY","192":"CU","191":"HR","384":"CI","188":"CR","180":"CD","178":"CG","174":"KM","170":"CO","156":"CN","446":"MO","344":"HK","152":"CL","148":"TD","140":"CF","132":"CV","124":"CA","120":"CM","116":"KH","104":"MM","108":"BI","854":"BF","100":"BG","096":"BN","076":"BR","072":"BW","070":"BA","068":"BO","064":"BT","204":"BJ","084":"BZ","056":"BE","112":"BY","052":"BB","050":"BD","048":"BH","044":"BS","031":"AZ","040":"AT","036":"AU","334":"HM","574":"NF","051":"AM","032":"AR","028":"AG","024":"AO","020":"AD","012":"DZ","008":"AL","004":"AF","010":"AQ","534":"SX"}, A2X = { "Kosovo":"XK" };
+const a2Of = f => NUM2A2[f.id] || A2X[f.properties.name] || "";
+const NAME2A2 = {}; countries.forEach(f => { NAME2A2[f.properties.name] = a2Of(f); });
+const DNC = {};
+function regionName(a2, fb){ try { DNC[LANG] = DNC[LANG] || new Intl.DisplayNames([LANG], { type:"region" }); return DNC[LANG].of(a2) || fb; } catch(e){ return fb; } }
+const flag = a2 => /^[A-Z]{2}$/.test(a2) ? String.fromCodePoint(...[...a2].map(c => 0x1F1E6 + c.charCodeAt(0) - 65)) : "🌍";
+const SUG = {"TR":[["Istanbul","Sainte-Sophie, la Mosquée bleue, le Grand Bazar et le Bosphore.","Hagia Sophia, the Blue Mosque, the Grand Bazaar and the Bosphorus."],["Cappadoce","Les cheminées de fée et les montgolfières au lever du soleil.","Fairy chimneys and hot-air balloons at sunrise."],["Pamukkale","Les terrasses de calcaire blanc et leurs bassins d'eau chaude.","White limestone terraces and their warm pools."],["Éphèse","Une des cités antiques les mieux conservées de la Méditerranée.","One of the best-preserved ancient cities in the Mediterranean."],["Antalya","La vieille ville et la côte turquoise.","The old town and the Turquoise Coast."]],"IT":[["Rome","Le Colisée, la fontaine de Trevi et le Vatican.","The Colosseum, the Trevi Fountain and the Vatican."],["Florence","Le berceau de la Renaissance et le Ponte Vecchio.","The cradle of the Renaissance and the Ponte Vecchio."],["Venise","Les canaux, la place Saint-Marc et les gondoles.","Canals, St Mark's Square and gondolas."],["Côte amalfitaine","Villages colorés accrochés aux falaises.","Colourful villages clinging to the cliffs."],["Cinque Terre","Cinq villages de pêcheurs reliés par des sentiers.","Five fishing villages linked by hiking trails."]],"PT":[["Lisbonne","Les tramways jaunes, l'Alfama et les pastéis de nata.","Yellow trams, the Alfama and pastéis de nata."],["Porto","Les quais de la Ribeira et les caves à porto.","The Ribeira riverside and the port wine cellars."],["Sintra","Des palais de conte de fées dans la forêt.","Fairy-tale palaces in the forest."],["L'Algarve","Falaises dorées, grottes marines et plages.","Golden cliffs, sea caves and beaches."]],"ES":[["Barcelone","La Sagrada Família, le parc Güell et la Barceloneta.","The Sagrada Família, Park Güell and Barceloneta."],["Séville","L'Alcázar, la cathédrale et le flamenco.","The Alcázar, the cathedral and flamenco."],["Grenade","L'Alhambra, un palais nasride somptueux.","The Alhambra, a stunning Nasrid palace."],["Valence","La Cité des arts et des sciences et la paella.","The City of Arts and Sciences and paella."]],"FR":[["Nice et la Côte d'Azur","La promenade des Anglais et les villages perchés.","The Promenade des Anglais and hilltop villages."],["Annecy","Le lac et la vieille ville aux canaux.","The lake and the canal-lined old town."],["Strasbourg","La Petite France et la cathédrale.","La Petite France and the cathedral."],["Les gorges du Verdon","Un canyon aux eaux turquoise.","A canyon with turquoise water."]],"DE":[["Berlin","La porte de Brandebourg, l'East Side Gallery et l'île aux Musées.","Brandenburg Gate, East Side Gallery and Museum Island."],["Munich","La Marienplatz et le Jardin anglais.","Marienplatz and the English Garden."],["Château de Neuschwanstein","Le château qui a inspiré Disney.","The castle that inspired Disney."],["Hambourg","Le port, la Speicherstadt et l'Elbphilharmonie.","The port, the Speicherstadt and the Elbphilharmonie."]],"NL":[["Amsterdam","Les canaux, le Rijksmuseum et la maison d'Anne Frank.","Canals, the Rijksmuseum and the Anne Frank House."],["Keukenhof","Des millions de tulipes au printemps.","Millions of tulips in spring."],["Kinderdijk","Les moulins à vent classés à l'UNESCO.","UNESCO-listed windmills."],["Rotterdam","L'architecture moderne et le Markthal.","Modern architecture and the Markthal."]],"BE":[["Bruxelles","La Grand-Place, l'Atomium et les gaufres.","The Grand-Place, the Atomium and waffles."],["Bruges","Les canaux et les maisons médiévales.","Canals and medieval houses."],["Gand","Le château des Comtes et les quais.","The Castle of the Counts and the quays."],["Anvers","La gare centrale et le quartier de la mode.","The Central Station and the fashion district."]],"LU":[["Luxembourg-ville","Les casemates du Bock et le chemin de la Corniche.","The Bock Casemates and the Chemin de la Corniche."],["Vianden","Un château perché au-dessus de la rivière.","A castle perched above the river."],["Le Mullerthal","La « petite Suisse luxembourgeoise » et ses rochers.","Luxembourg's 'Little Switzerland' and its rock formations."]],"GB":[["Londres","Big Ben, le British Museum et Camden.","Big Ben, the British Museum and Camden."],["Édimbourg","Le château et le Royal Mile.","The castle and the Royal Mile."],["Les Highlands","Lacs, montagnes et l'île de Skye.","Lochs, mountains and the Isle of Skye."],["Oxford","Les collèges et leurs bibliothèques.","The colleges and their libraries."]],"IE":[["Dublin","Trinity College et le quartier de Temple Bar.","Trinity College and Temple Bar."],["Falaises de Moher","Des falaises spectaculaires face à l'Atlantique.","Spectacular cliffs facing the Atlantic."],["Anneau du Kerry","Une route panoramique dans la verdure irlandaise.","A scenic loop through green Irish countryside."]],"CH":[["Lucerne","Le pont de la Chapelle et le lac.","The Chapel Bridge and the lake."],["Zermatt","Le Cervin et les sentiers de montagne.","The Matterhorn and mountain trails."],["Interlaken","Entre deux lacs, au pied de la Jungfrau.","Between two lakes, at the foot of the Jungfrau."],["Genève","Le jet d'eau et le lac Léman.","The Jet d'Eau and Lake Geneva."]],"AT":[["Vienne","Le château de Schönbrunn et les cafés viennois.","Schönbrunn Palace and Viennese cafés."],["Salzbourg","La ville natale de Mozart.","Mozart's birthplace."],["Hallstatt","Un village de carte postale au bord d'un lac.","A postcard village on a lake."]],"GR":[["Athènes","L'Acropole et le quartier de Plaka.","The Acropolis and the Plaka district."],["Santorin","Maisons blanches, dômes bleus et couchers de soleil.","White houses, blue domes and sunsets."],["Les Météores","Des monastères au sommet de rochers géants.","Monasteries on top of giant rock pillars."],["Crète","Plages, gorges de Samaria et palais de Knossos.","Beaches, the Samaria Gorge and the Palace of Knossos."]],"HR":[["Dubrovnik","Les remparts de la vieille ville.","The old town walls."],["Lacs de Plitvice","Des lacs turquoise reliés par des cascades.","Turquoise lakes linked by waterfalls."],["Split","Le palais de Dioclétien.","Diocletian's Palace."]],"CZ":[["Prague","Le pont Charles, le château et la vieille ville.","Charles Bridge, the castle and the old town."],["Český Krumlov","Une petite ville médiévale dans un méandre.","A medieval town in a river bend."]],"PL":[["Cracovie","La grande place du marché et le château du Wawel.","The Main Market Square and Wawel Castle."],["Varsovie","La vieille ville reconstruite.","The rebuilt old town."],["Gdańsk","Les maisons colorées au bord de l'eau.","Colourful houses along the water."]],"HU":[["Budapest","Le Parlement, les bains thermaux et le Danube.","The Parliament, thermal baths and the Danube."],["Lac Balaton","Le grand lac d'Europe centrale.","Central Europe's largest lake."]],"DK":[["Copenhague","Nyhavn, la Petite Sirène et Tivoli.","Nyhavn, the Little Mermaid and Tivoli."]],"SE":[["Stockholm","Gamla Stan et le musée Vasa.","Gamla Stan and the Vasa Museum."],["Laponie","Les aurores boréales.","The northern lights."]],"NO":[["Les fjords","Geirangerfjord et Nærøyfjord.","Geirangerfjord and Nærøyfjord."],["Îles Lofoten","Montagnes et villages de pêcheurs.","Mountains and fishing villages."],["Bergen","Les maisons colorées de Bryggen.","Bryggen's colourful houses."]],"FI":[["Helsinki","La cathédrale et la forteresse de Suomenlinna.","The cathedral and Suomenlinna fortress."],["Rovaniemi","Le village du Père Noël et les aurores.","Santa Claus Village and the northern lights."]],"IS":[["Le Cercle d'or","Geysers, cascade de Gullfoss et Þingvellir.","Geysers, Gullfoss waterfall and Þingvellir."],["Le Blue Lagoon","Un bain d'eau chaude au milieu de la lave.","A hot-water lagoon in the lava fields."],["Jökulsárlón","Le lagon des icebergs.","The iceberg lagoon."]],"MT":[["La Valette","Une capitale fortifiée.","A fortified capital."],["Gozo","L'île voisine, plus sauvage.","The wilder neighbouring island."]],"CY":[["Paphos","Mosaïques antiques et côte.","Ancient mosaics and the coastline."],["Ayia Napa","Les plages aux eaux claires.","Clear-water beaches."]],"SI":[["Lac de Bled","Un îlot avec une église au milieu du lac.","An islet with a church in the middle of the lake."],["Ljubljana","Une capitale verte et piétonne.","A green, pedestrian-friendly capital."]],"ME":[["Baie de Kotor","Une baie entourée de montagnes.","A bay surrounded by mountains."],["Budva","Vieille ville et plages.","Old town and beaches."]],"AL":[["Riviera albanaise","Ksamil et des plages aux eaux turquoise.","Ksamil and turquoise beaches."],["Berat","La « ville aux mille fenêtres ».","The 'city of a thousand windows'."]],"RO":[["Transylvanie","Le château de Bran et la ville de Brașov.","Bran Castle and the town of Brașov."],["Bucarest","Le palais du Parlement.","The Palace of the Parliament."]],"BG":[["Sofia","La cathédrale Alexandre-Nevski.","Alexander Nevsky Cathedral."],["Monastère de Rila","Le plus célèbre monastère du pays.","The country's most famous monastery."]],"MA":[["Le désert de Merzouga","Les dunes de l'Erg Chebbi et une nuit sous les étoiles.","The Erg Chebbi dunes and a night under the stars."],["Tanger","Le cap Spartel et les grottes d'Hercule.","Cape Spartel and the Caves of Hercules."],["Les gorges du Todra","Un canyon spectaculaire dans le Haut Atlas.","A spectacular canyon in the High Atlas."],["Aït-Ben-Haddou","Le ksar classé à l'UNESCO près de Ouarzazate.","The UNESCO-listed ksar near Ouarzazate."]],"TN":[["Sidi Bou Saïd","Le village blanc et bleu au-dessus de la mer.","The white-and-blue village above the sea."],["Djerba","L'île aux plages de sable fin.","The island of fine sandy beaches."],["Carthage","Les ruines de la cité antique.","The ruins of the ancient city."]],"EG":[["Les pyramides de Gizeh","Les pyramides et le Sphinx.","The pyramids and the Sphinx."],["Louxor","Les temples de Karnak et la vallée des Rois.","Karnak temples and the Valley of the Kings."],["Assouan","Croisière sur le Nil et Abou Simbel.","Nile cruise and Abu Simbel."]],"SN":[["Dakar","L'île de Gorée et le monument de la Renaissance.","Gorée Island and the African Renaissance Monument."],["Saint-Louis","La ville coloniale classée à l'UNESCO.","The UNESCO-listed colonial town."],["Le lac Rose","Un lac aux reflets roses.","A lake with pink reflections."]],"ZA":[["Le Cap","La montagne de la Table et le cap de Bonne-Espérance.","Table Mountain and the Cape of Good Hope."],["Parc Kruger","Safari pour voir les « Big Five ».","Safari to see the Big Five."]],"KE":[["Masai Mara","La grande migration des gnous.","The great wildebeest migration."],["Lamu","Une île swahilie hors du temps.","A timeless Swahili island."]],"TZ":[["Zanzibar","Stone Town et des plages paradisiaques.","Stone Town and paradise beaches."],["Serengeti","Safari dans la savane.","Safari in the savannah."],["Kilimandjaro","Le toit de l'Afrique.","The roof of Africa."]],"JO":[["Pétra","La cité taillée dans la roche rose.","The city carved into pink rock."],["Wadi Rum","Le désert aux paysages martiens.","The desert with Mars-like landscapes."],["La mer Morte","Flotter dans l'eau la plus salée du monde.","Float in the world's saltiest water."]],"AE":[["Dubaï","Le Burj Khalifa et le désert.","The Burj Khalifa and the desert."],["Abou Dabi","La grande mosquée Cheikh Zayed et le Louvre Abou Dabi.","Sheikh Zayed Grand Mosque and the Louvre Abu Dhabi."]],"QA":[["Doha","Le musée d'Art islamique et le souk Waqif.","The Museum of Islamic Art and Souq Waqif."]],"SA":[["AlUla","Le site nabatéen d'Hégra dans le désert.","The Nabataean site of Hegra in the desert."],["Djeddah","Le vieux quartier d'Al-Balad.","The old Al-Balad district."]],"OM":[["Mascate","La grande mosquée et la corniche.","The Grand Mosque and the corniche."],["Wahiba Sands","Une nuit dans les dunes.","A night in the dunes."]],"IN":[["Agra","Le Taj Mahal.","The Taj Mahal."],["Jaipur","La « ville rose » et ses palais.","The 'Pink City' and its palaces."],["Kerala","Les backwaters en bateau.","The backwaters by boat."]],"LK":[["Sigiriya","Le rocher du Lion.","The Lion Rock."],["Ella","Plantations de thé et train panoramique.","Tea plantations and a scenic train ride."]],"TH":[["Bangkok","Les temples et les marchés flottants.","Temples and floating markets."],["Chiang Mai","Temples et nature dans le nord.","Temples and nature in the north."],["Les îles","Phi Phi, Krabi et Koh Samui.","Phi Phi, Krabi and Koh Samui."]],"VN":[["Baie d'Halong","Des pitons calcaires sur la mer.","Limestone karsts rising from the sea."],["Hội An","La vieille ville aux lanternes.","The lantern-lit old town."],["Hanoï","Le lac Hoàn Kiếm et le vieux quartier.","Hoan Kiem Lake and the Old Quarter."]],"ID":[["Bali","Rizières, temples et plages.","Rice terraces, temples and beaches."],["Borobudur","Le plus grand temple bouddhiste du monde.","The world's largest Buddhist temple."]],"MY":[["Kuala Lumpur","Les tours Petronas.","The Petronas Towers."],["Langkawi","Îles et forêt tropicale.","Islands and rainforest."]],"SG":[["Gardens by the Bay","Les « super-arbres » lumineux.","The illuminated Supertrees."],["Marina Bay","La skyline et la piscine à débordement.","The skyline and the infinity pool."]],"JP":[["Tokyo","Shibuya, Asakusa et les quartiers néon.","Shibuya, Asakusa and neon-lit districts."],["Kyoto","Le Fushimi Inari et les temples.","Fushimi Inari and the temples."],["Le mont Fuji","Le volcan emblématique du Japon.","Japan's iconic volcano."],["Osaka","Street food à Dotonbori.","Street food in Dotonbori."]],"KR":[["Séoul","Le palais Gyeongbokgung et le quartier de Myeongdong.","Gyeongbokgung Palace and Myeongdong."],["Busan","Plages et le village coloré de Gamcheon.","Beaches and colourful Gamcheon village."],["Jeju","L'île volcanique.","The volcanic island."]],"CN":[["Pékin","La Cité interdite et la Grande Muraille.","The Forbidden City and the Great Wall."],["Xi'an","L'armée de terre cuite.","The Terracotta Army."],["Shanghai","Le Bund et sa skyline.","The Bund and its skyline."]],"AU":[["Sydney","L'Opéra et Bondi Beach.","The Opera House and Bondi Beach."],["La Grande Barrière de corail","Plongée dans le plus grand récif du monde.","Diving the world's largest reef."],["Uluru","Le rocher rouge sacré du désert.","The sacred red rock of the outback."]],"NZ":[["Queenstown","Capitale des sports d'aventure.","The adventure-sports capital."],["Milford Sound","Un fjord spectaculaire.","A spectacular fjord."],["Hobbiton","Le décor du Seigneur des anneaux.","The Lord of the Rings film set."]],"US":[["New York","Times Square, Central Park et la statue de la Liberté.","Times Square, Central Park and the Statue of Liberty."],["Californie","San Francisco, Los Angeles et la Highway 1.","San Francisco, Los Angeles and Highway 1."],["Grand Canyon","L'un des plus grands canyons du monde.","One of the world's largest canyons."],["Miami","Plages et quartier Art déco.","Beaches and the Art Deco district."]],"CA":[["Montréal","Le Vieux-Montréal et le mont Royal.","Old Montreal and Mount Royal."],["Québec","La vieille ville fortifiée.","The fortified old town."],["Banff","Lacs turquoise des Rocheuses.","Turquoise lakes in the Rockies."],["Chutes du Niagara","Des chutes impressionnantes.","Impressive waterfalls."]],"MX":[["Mexico","Le Zócalo et les pyramides de Teotihuacán.","The Zócalo and the Teotihuacán pyramids."],["Yucatán","Chichén Itzá et les cénotes.","Chichén Itzá and the cenotes."],["Tulum","Ruines mayas au bord de la mer.","Mayan ruins by the sea."]],"CU":[["La Havane","Vieilles voitures et façades colorées.","Classic cars and colourful façades."],["Viñales","Vallée de tabac et mogotes.","Tobacco valley and mogotes."]],"BR":[["Rio de Janeiro","Le Christ Rédempteur et Copacabana.","Christ the Redeemer and Copacabana."],["Chutes d'Iguaçu","Des chutes gigantesques à la frontière.","Giant waterfalls on the border."]],"AR":[["Buenos Aires","Le tango et le quartier de La Boca.","Tango and La Boca."],["Patagonie","Le glacier Perito Moreno.","The Perito Moreno glacier."]],"PE":[["Machu Picchu","La cité inca dans les nuages.","The Inca city in the clouds."],["Cusco","L'ancienne capitale inca.","The former Inca capital."]],"CL":[["Désert d'Atacama","Le désert le plus aride du monde.","The driest desert in the world."],["Torres del Paine","Montagnes et lacs de Patagonie.","Patagonian mountains and lakes."]],"CO":[["Carthagène","La vieille ville colorée.","The colourful old town."],["Medellín","La « ville de l'éternel printemps ».","The 'city of eternal spring'."]],"MV":[["Les atolls","Lagons turquoise et bungalows sur pilotis.","Turquoise lagoons and overwater bungalows."]],"MU":[["Le Morne","La montagne et ses lagons.","The mountain and its lagoons."],["Chamarel","La terre des sept couleurs.","The Seven Coloured Earth."]],"GE":[["Tbilissi","La vieille ville et ses bains de soufre.","The old town and its sulphur baths."],["Kazbegi","L'église de la Trinité au pied du mont Kazbek.","Trinity Church at the foot of Mount Kazbek."]],"UZ":[["Samarcande","La place du Registan.","The Registan square."],["Boukhara","Une ville de la route de la soie.","A Silk Road city."]]};
 function countryOf(p){ const f = countries.find(c => d3.geoContains(c, [p.lon, p.lat])); return f ? f.properties.name : ""; }
 const FR = {"France":"France","Morocco":"Maroc","Spain":"Espagne","Italy":"Italie","Germany":"Allemagne","Turkey":"Turquie","United Kingdom":"Royaume-Uni","Belgium":"Belgique","Netherlands":"Pays-Bas","Portugal":"Portugal","Switzerland":"Suisse","Austria":"Autriche","Greece":"Grèce","Tunisia":"Tunisie","Algeria":"Algérie","Egypt":"Égypte","United States of America":"États-Unis","Canada":"Canada","Japan":"Japon","China":"Chine","Thailand":"Thaïlande","Indonesia":"Indonésie","United Arab Emirates":"Émirats arabes unis","Saudi Arabia":"Arabie saoudite","Croatia":"Croatie","Czechia":"Tchéquie","Poland":"Pologne","Hungary":"Hongrie","Ireland":"Irlande","Denmark":"Danemark","Sweden":"Suède","Norway":"Norvège","Finland":"Finlande","Iceland":"Islande","Senegal":"Sénégal","Mexico":"Mexique","Brazil":"Brésil","Russia":"Russie","Qatar":"Qatar","Luxembourg":"Luxembourg","Malta":"Malte","Cyprus":"Chypre","Lebanon":"Liban","Jordan":"Jordanie","Romania":"Roumanie","Bulgaria":"Bulgarie","Slovenia":"Slovénie","Montenegro":"Monténégro","Albania":"Albanie","India":"Inde","South Korea":"Corée du Sud","Vietnam":"Viêt Nam","Australia":"Australie","Côte d'Ivoire":"Côte d'Ivoire","Mauritania":"Mauritanie"};
-const frName = n => LANG === "en" ? n : (FR[n] || n);
+const frName = n => { const fb = LANG === "en" ? n : (FR[n] || n); const a = NAME2A2[n]; return a ? regionName(a, fb) : fb; };
 
 /* ---------- pins & clustering ---------- */
 const pinEls = new Map();
@@ -383,7 +445,8 @@ function refresh(){
     for (const m of p.memories || []){ mems++; photos += (m.photos||[]).length; }
   }
   countryPaths.classed("visited", d => visited.has(d.properties.name));
-  $("stats").innerHTML = `<span>🌍 ${pl(visited.size,"pays","pays","country","countries")}</span><span>📍 ${pl(places.length,"lieu","lieux","place","places")}</span><span>📸 ${pl(mems,"souvenir","souvenirs","memory","memories")}</span>`;
+  countryPaths.classed("wish", d => { const a = a2Of(d); return !!a && WISH.includes(a) && !visited.has(d.properties.name); });
+  $("stats").innerHTML = `<span>🌍 ${pl(visited.size,"pays","pays","country","countries")}</span><span>📍 ${pl(places.length,"lieu","lieux","place","places")}</span><span>📸 ${pl(mems,"souvenir","souvenirs","memory","memories")}</span>${WISH.length ? `<span>⭐ ${pl(WISH.length,"envie","envies","wish","wishes")}</span>` : ""}${canEdit ? `<span style="color:var(--green)">✏️ ${tx("édition","editing")}</span>` : ""}`;
   $("ttl").textContent = tx("Mon carnet de voyage","My travel journal"); $("langBtn").textContent = tx("EN","FR"); $("listBtn").title = tx("Tous mes lieux","All my places"); document.documentElement.lang = LANG;
   $("empty").hidden = places.length > 0;
   $("emptyTxt").innerHTML = canEdit ? "Appuie sur <b>+</b> puis touche la carte pour épingler ton premier souvenir." : tx("Aucun souvenir pour l'instant.","No memories yet.");
@@ -448,16 +511,65 @@ function renderPlace(p){
   };
 }
 
+function rowHTML(p){ const c = coverOf(p), m = sortedMems(p);
+  return `<button class="prow" data-id="${esc(p.id)}"><div class="th">${c ? `<img src="${esc(c)}" alt="">` : esc(p.emoji||"📍")}</div>
+      <div><b>${esc(p.name)}</b><small>${esc(frName(p._country))}${p._country?" · ":""}${pl(m.length,"souvenir","souvenirs","memory","memories")}${m[0]?.date ? " · " + esc(fmtDate(m[0].date)) : ""}</small></div></button>`; }
+countryPaths.on("click", (ev, d) => { if (adding) return; openCountry(d); });
+function openCountry(f){
+  const a = a2Of(f), name = frName(f.properties.name);
+  const ps = places.filter(p => p._country === f.properties.name);
+  const isWish = !!a && WISH.includes(a);
+  const sug = SUG[a] || [];
+  const wv = "https://" + LANG + ".wikivoyage.org/wiki/" + encodeURIComponent(name.replace(/ /g, "_"));
+  openSheet(`<div class="sheet-h"><div class="em">${a ? flag(a) : "🌍"}</div><div class="grow"><h2>${esc(name)}</h2><div class="sub">${ps.length ? pl(ps.length,"lieu visité","lieux visités","place visited","places visited") : isWish ? tx("⭐ Envie de voyage","⭐ On my wishlist") : tx("Pas encore visité","Not visited yet")}</div></div></div>
+    <div class="sheet-b">
+      ${canEdit && !ps.length && a ? `<button class="btn ${isWish ? "sec" : ""}" data-a="wish" style="width:100%">${isWish ? tx("Retirer de mes envies","Remove from my wishlist") : tx("⭐ Ajouter à mes envies","⭐ Add to my wishlist")}</button>` : ""}
+      ${ps.length ? `<div class="placelist">${ps.map(rowHTML).join("")}</div>` : ""}
+      ${sug.length ? `<div class="sec-title" style="margin-top:18px">💡 ${ps.length ? tx("D'autres idées","More ideas") : tx("Idées de visites","Ideas to visit")}</div><div class="tips">${sug.map(s => `<div class="tip"><b>${esc(s[0])}</b><span>${esc(LANG === "en" ? s[2] : s[1])}</span></div>`).join("")}</div>` : ""}
+      <p style="margin:16px 0 0"><a href="${esc(wv)}" target="_blank" rel="noopener" style="color:var(--green-d);font-weight:800">${tx("Plus d'idées sur Wikivoyage ↗","More ideas on Wikivoyage ↗")}</a></p>
+    </div>`, "country");
+  $("sheetContent").onclick = async e => {
+    const b = e.target.closest(".prow"); if (b){ const p = places.find(x => x.id === b.dataset.id); if (p) openPlace(p); return; }
+    const w = e.target.closest('[data-a="wish"]'); if (!w) return;
+    const adding = !WISH.includes(a);
+    WISH = adding ? [...WISH, a] : WISH.filter(x => x !== a);
+    refresh(); openCountry(f);
+    try { await queueSave("Carnet : envies de voyage"); toast(adding ? tx("⭐ Ajouté à tes envies","⭐ Added to your wishlist") : tx("Retiré de tes envies","Removed from your wishlist")); }
+    catch(err){ failed(err); }
+  };
+}
+function openLogin(){
+  openSheet(`<div class="sheet-h"><div class="em">🔑</div><div class="grow"><h2>${tx("Mode édition","Edit mode")}</h2><div class="sub">${tx("Réservé à la propriétaire du carnet","For the journal's owner only")}</div></div></div>
+    <div class="sheet-b"><form class="form" id="lf">
+      <p style="margin:0;color:var(--muted);font-size:14.5px;line-height:1.5">${tx("Colle ta clé GitHub (fine-grained token, accès <b>Contents : Read and write</b> sur salma40.github.io). Elle reste seulement sur cet appareil.","Paste your GitHub fine-grained token (<b>Contents: Read and write</b> on salma40.github.io). It stays on this device only.")}</p>
+      <label>${tx("Clé GitHub","GitHub token")}</label><input type="password" name="tok" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…">
+      <div class="err" id="lerr"></div>
+      <div class="actions"><button type="button" class="btn sec" id="lcancel">${tx("Annuler","Cancel")}</button><button class="btn" id="lgo">${tx("Se connecter","Sign in")}</button></div>
+    </form></div>`, "form");
+  $("lcancel").onclick = closeSheet;
+  $("lf").onsubmit = async e => {
+    e.preventDefault();
+    const tok = e.target.elements.namedItem("tok").value.trim(); if (!tok) return;
+    const btn = $("lgo"); btn.disabled = true; btn.textContent = "…";
+    try { await ghLogin(tok, false); closeSheet(); toast(tx("✏️ Mode édition activé","✏️ Edit mode on")); }
+    catch(err){ $("lerr").textContent = err && err.gh === 401 ? tx("Clé invalide ou expirée.","Invalid or expired token.") : err && (err.gh === 403 || err.gh === 404) ? tx("Cette clé n'a pas le droit de modifier salma40.github.io.","This token can't write to salma40.github.io.") : tx("Connexion impossible, réessaie.","Couldn't connect, try again."); btn.disabled = false; btn.textContent = tx("Se connecter","Sign in"); }
+  };
+}
 $("listBtn").onclick = () => {
   setAdding(false);
   const ps = places.slice().sort((a,b) => {
     const la = sortedMems(a)[0]?.date || "", lb = sortedMems(b)[0]?.date || ""; return lb.localeCompare(la); });
   openSheet(`<div class="sheet-h"><div class="em">📚</div><div class="grow"><h2>${tx("Tous mes lieux","All my places")}</h2><div class="sub">${pl(ps.length,"lieu épinglé","lieux épinglés","pinned place","pinned places")}</div></div></div>
-    <div class="sheet-b"><div class="placelist">${ps.length ? ps.map(p => { const c = coverOf(p), m = sortedMems(p);
-      return `<button class="prow" data-id="${esc(p.id)}"><div class="th">${c ? `<img src="${esc(c)}" alt="">` : esc(p.emoji||"📍")}</div>
-      <div><b>${esc(p.name)}</b><small>${esc(frName(p._country))}${p._country?" · ":""}${pl(m.length,"souvenir","souvenirs","memory","memories")}${m[0]?.date ? " · " + esc(fmtDate(m[0].date)) : ""}</small></div></button>`; }).join("")
-      : `<p style="color:var(--muted)">${tx("Aucun lieu pour l'instant.","No places yet.")}</p>`}</div></div>`, "list");
-  $("sheetContent").onclick = e => { const b = e.target.closest(".prow"); if (!b) return; const p = places.find(x => x.id === b.dataset.id); if (p) openPlace(p); };
+    <div class="sheet-b"><div class="placelist">${ps.length ? ps.map(rowHTML).join("")
+      : `<p style="color:var(--muted)">${tx("Aucun lieu pour l'instant.","No places yet.")}</p>`}</div>
+      ${WISH.length ? `<div class="sec-title" style="margin-top:22px">⭐ ${tx("Mes envies de voyage","My travel wishlist")}</div><div class="placelist" style="margin-top:10px">${WISH.map(a => `<button class="prow" data-w="${esc(a)}"><div class="th">${flag(a)}</div><div><b>${esc(regionName(a, a))}</b><small>${pl((SUG[a]||[]).length,"idée de visite","idées de visites","idea","ideas")}</small></div></button>`).join("")}</div>` : ""}
+      <p style="text-align:center;margin:24px 0 0"><button data-a="login" style="color:var(--muted);font-size:13px;font-weight:700;text-decoration:underline">${canEdit ? tx("Quitter le mode édition","Leave edit mode") : tx("🔑 Accès propriétaire","🔑 Owner access")}</button></p></div>`, "list");
+  $("sheetContent").onclick = e => {
+    const b = e.target.closest(".prow");
+    if (b && b.dataset.w){ const f = countries.find(c => a2Of(c) === b.dataset.w); if (f) openCountry(f); return; }
+    if (b){ const p = places.find(x => x.id === b.dataset.id); if (p) openPlace(p); return; }
+    if (e.target.closest('[data-a="login"]')){ if (canEdit){ try { localStorage.removeItem(TK); } catch(_){} location.reload(); } else openLogin(); }
+  };
 };
 
 /* ---------- forms ---------- */
@@ -531,7 +643,7 @@ function openPlaceForm(p, pos){
 
 function openMemForm(p, m){
   const isNew = !m;
-  const photos = (m?.photos || []).map(x => ({...x}));
+  const photos = (m?.photos || []).map(x => typeof x === "string" ? x : ({...x}));
   openSheet(`<div class="sheet-h"><div class="em">${esc(p.emoji||"📍")}</div><div class="grow"><h2>${isNew?"Nouveau souvenir":"Modifier le souvenir"}</h2><div class="sub">${esc(p.name)}</div></div></div>
     <div class="sheet-b"><form class="form" id="f">${memFields(m)}
       <div class="err" id="ferr"></div>
@@ -556,7 +668,7 @@ function openMemForm(p, m){
       const mems = isNew ? [...(p.memories||[]), nm] : p.memories.map(x => x.id === m.id ? nm : x);
       const up = { ...p, memories: mems };
       await persistPlace(up);
-      if (m) (m.photos||[]).filter(o => !ph.some(n => n.id === o.id)).forEach(dropAsset);
+      if (m) (m.photos||[]).filter(o => !ph.some(n => n === o)).forEach(dropAsset);
       openPlace(up); toast(isNew ? "✨ Souvenir ajouté" : "Souvenir modifié");
     } catch(err){ failed(err); btn.disabled = false; btn.textContent = "Enregistrer"; }
   };
@@ -565,7 +677,8 @@ function openMemForm(p, m){
 function failed(e){
   console.error(e);
   const c = e && e.code;
-  toast(c === "quota_exceeded" ? "⚠️ Espace de stockage plein" : c === "invalid_argument" ? "⚠️ Tu n'as pas le droit de modifier ce carnet" : "⚠️ Échec de l'enregistrement, réessaie");
+  const g = e && e.gh;
+  toast(g === 401 ? tx("⚠️ Clé GitHub invalide ou expirée","⚠️ Invalid or expired GitHub token") : (g === 403 || g === 404) ? tx("⚠️ Pas le droit de modifier ce carnet","⚠️ Not allowed to edit this journal") : tx("⚠️ Échec de l'enregistrement, réessaie","⚠️ Save failed, try again"));
 }
 
 /* ---------- story viewer ---------- */
@@ -637,7 +750,6 @@ function note(msg){ const n = $("note"); n.hidden = !msg; n.textContent = msg ||
 /* ---------- boot ---------- */
 layout();
 fitAll(false);
-let RAW = [];
 const tr = (o, k) => String((LANG === "en" && o[k + "_en"]) || o[k] || "");
 function build(){
   places = RAW.map(x => ({ id:String(x.id), name:tr(x,"name") || "Lieu", emoji:String(x.emoji||"📍"), lat:+x.lat, lon:+x.lon,
@@ -654,10 +766,12 @@ $("langBtn").onclick = () => {
 };
 $("loading").textContent = tx("🗺️ Chargement de la carte…","🗺️ Loading the map…");
 fetch("carnet.json", {cache:"no-cache"}).then(r => r.json()).then(data => {
-  RAW = data.places || [];
+  RAW = data.places || []; WISH = data.wishlist || [];
   build();
   $("loading").remove();
   refresh(); fitAll(true);
+  let tok = null; try { tok = localStorage.getItem(TK); } catch(e){}
+  if (tok) ghLogin(tok, true);
 }).catch(() => { $("loading").textContent = tx("Impossible de charger le carnet 😕","Could not load the journal 😕"); });
 }).catch(() => { const l = document.getElementById("loading"); if (l) l.textContent = "Impossible de charger la carte 😕"; });
 </script>
